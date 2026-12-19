@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana Prank</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0d12;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.2s ease;
+    }
+    body.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #countdown {
+      font-size: clamp(5rem, 26vw, 14rem);
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(255, 220, 40, 0.45);
+      user-select: none;
+    }
+    .shake {
+      animation: shake 0.14s infinite;
+    }
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-6px, 4px) rotate(-1.5deg); }
+      50% { transform: translate(6px, -4px) rotate(1.5deg); }
+      75% { transform: translate(-4px, -5px) rotate(-1deg); }
+      100% { transform: translate(4px, 4px) rotate(1deg); }
+    }
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: #fff7a8;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease-out;
+    }
+    .flash.active {
+      opacity: 0.95;
+    }
+    .banana {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: fly 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="countdown">10</div>
+  </div>
+  <div class="flash" id="flash"></div>
+
+  <script>
+    const countdownEl = document.getElementById("countdown");
+    const flashEl = document.getElementById("flash");
+    let current = 10;
+
+    function explodeBananas() {
+      countdownEl.textContent = "🍌";
+      countdownEl.classList.add("shake");
+      flashEl.classList.add("active");
+      setTimeout(() => flashEl.classList.remove("active"), 160);
+
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("div");
+        b.className = "banana";
+        b.textContent = "🍌";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 140 + Math.random() * 420;
+        const dx = Math.cos(angle) * dist + "px";
+        const dy = Math.sin(angle) * dist + "px";
+        const rot = (Math.random() * 720 - 360) + "deg";
+
+        b.style.setProperty("--dx", dx);
+        b.style.setProperty("--dy", dy);
+        b.style.setProperty("--rot", rot);
+        b.style.animationDuration = (1.1 + Math.random() * 0.9) + "s";
+
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 2100);
+      }
+
+      setTimeout(() => {
+        document.body.classList.add("fade-out");
+      }, 1700);
+    }
+
+    const timer = setInterval(() => {
+      current -= 1;
+      if (current >= 1) {
+        countdownEl.textContent = String(current);
+        if (current <= 3) {
+          countdownEl.classList.add("shake");
+        }
+      } else {
+        clearInterval(timer);
+        explodeBananas();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
